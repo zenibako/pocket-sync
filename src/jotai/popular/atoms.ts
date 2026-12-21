@@ -9,10 +9,13 @@ const REQUEST_TIMEOUT_MS = 10 * 1000
 // https://openfpga-cores.mattpannella.workers.dev/usage/cores
 
 const getPopularCores = async () => {
+  // AbortSignal.timeout() needs Safari 16; macOS 12's WebView is Safari 15.
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   try {
     const response = await fetch(
       `https://openfpga-cores.mattpannella.workers.dev/usage/cores`,
-      { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }
+      { signal: controller.signal }
     )
     if (!response.ok) return {}
     const { data } = (await response.json()) as {
@@ -24,6 +27,8 @@ const getPopularCores = async () => {
     return data
   } catch (err) {
     return {}
+  } finally {
+    clearTimeout(timer)
   }
 }
 
