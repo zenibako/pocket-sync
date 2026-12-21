@@ -251,6 +251,7 @@ export type PocketSyncConfig = {
   gb_palette_convert?: boolean
   plugins?: string[]
   hide_ai_score?: boolean
+  upload_recent_file?: boolean
 }
 
 export type SaveConfig = {
@@ -375,7 +376,7 @@ export type ProgressEvent = {
   total_units: number
 }
 
-export type SortMode = "name" | "last_update"
+export type SortMode = "name" | "last_update" | "popularity"
 
 export type Job = { id: string; status: "Running" | "Stopping" }
 
