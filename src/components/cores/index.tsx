@@ -143,7 +143,7 @@ const CoreList = ({
               return a.id.localeCompare(b.id)
           }
         }),
-    [coreInventory.cores.data, coresList, sortMode]
+    [coreInventory.cores.data, coresList, sortMode, popularCores]
   )
 
   const sortedList = useMemo(() => {
@@ -195,7 +195,7 @@ const CoreList = ({
           return switchedA.localeCompare(switchedB)
         })
     }
-  }, [coreInventory.cores.data, coresList, sortMode])
+  }, [coreInventory.cores.data, coresList, sortMode, popularCores])
 
   return (
     <>

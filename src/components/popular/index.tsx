@@ -6,21 +6,27 @@ import { invokeUploadRecentFile } from "../../utils/invokes"
 import { confirm } from "@tauri-apps/plugin-dialog"
 import { useEffectEvent, useRef } from "react"
 import { useTranslation } from "react-i18next"
+import { useStore } from "jotai"
+import { pocketPathAtom } from "../../jotai/atoms"
 
 export const AutoUploadRecent = () => {
   const { t } = useTranslation("popular")
   const uploadedAlready = useRef<boolean>(false)
   const config = useSmoothedAtomValue(PocketSyncConfigSelector)
   const updateConfig = useUpdateConfig()
+  const store = useStore()
 
   const askOrUpload = useEffectEvent(async () => {
     uploadedAlready.current = true
     if (config.upload_recent_file === undefined) {
       // first time run, ask user
+      const askedForPath = store.get(pocketPathAtom)
       const allow = await confirm(
         t("recent_file_confirm.body"),
         t("recent_file_confirm.title")
       )
+      // The answer belongs to the card that was connected when we asked.
+      if (!askedForPath || store.get(pocketPathAtom) !== askedForPath) return
       updateConfig("upload_recent_file", allow)
       if (allow) invokeUploadRecentFile()
     } else if (config.upload_recent_file) {

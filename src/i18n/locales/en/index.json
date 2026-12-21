@@ -717,7 +717,7 @@
       "title": "Submit Recently Played?",
       "body": "Anonymously send your Pockets recently played file to be used for calculating popular cores, this can be changed later in Settings"
     },
-    "player_count": "{count} players",
+    "player_count": "{count, plural, one {# player} other {# players}}",
     "overall_rank_short": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} / {total}",
     "overall_rank": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} out of {total} cores",
     "platform_rank": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} out of {count} for {platform}"

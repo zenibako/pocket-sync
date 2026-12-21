@@ -3,14 +3,21 @@ import { atomWithRefresh } from "jotai/utils"
 import { startTransition } from "react"
 
 const INTERVAL_MINS = 30
+// Core lists wait on this data, so a stalled service must not hold them for long.
+const REQUEST_TIMEOUT_MS = 10 * 1000
 
 // https://openfpga-cores.mattpannella.workers.dev/usage/cores
 
 const getPopularCores = async () => {
+  // AbortSignal.timeout() needs Safari 16; macOS 12's WebView is Safari 15.
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   try {
     const response = await fetch(
-      `https://openfpga-cores.mattpannella.workers.dev/usage/cores`
+      `https://openfpga-cores.mattpannella.workers.dev/usage/cores`,
+      { signal: controller.signal }
     )
+    if (!response.ok) return {}
     const { data } = (await response.json()) as {
       data: Record<
         string,
@@ -20,6 +27,8 @@ const getPopularCores = async () => {
     return data
   } catch (err) {
     return {}
+  } finally {
+    clearTimeout(timer)
   }
 }
 
