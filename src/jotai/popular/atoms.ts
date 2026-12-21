@@ -3,14 +3,18 @@ import { atomWithRefresh } from "jotai/utils"
 import { startTransition } from "react"
 
 const INTERVAL_MINS = 30
+// Core lists wait on this data, so a stalled service must not hold them for long.
+const REQUEST_TIMEOUT_MS = 10 * 1000
 
 // https://openfpga-cores.mattpannella.workers.dev/usage/cores
 
 const getPopularCores = async () => {
   try {
     const response = await fetch(
-      `https://openfpga-cores.mattpannella.workers.dev/usage/cores`
+      `https://openfpga-cores.mattpannella.workers.dev/usage/cores`,
+      { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }
     )
+    if (!response.ok) return {}
     const { data } = (await response.json()) as {
       data: Record<
         string,

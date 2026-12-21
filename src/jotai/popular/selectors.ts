@@ -28,6 +28,29 @@ export const RankForCoreSelectorFamily = atomFamily<
   })
 )
 
+const popularCoresForPlatform = (
+  cores: Record<string, { platform_id: string; players: number }>,
+  platformId: string
+) =>
+  Object.fromEntries(
+    Object.entries(cores).filter(
+      ([_, { platform_id }]) => platform_id === platformId
+    )
+  )
+
+export const PopularCoreCountForPlatformSelectorFamily = atomFamily<
+  string,
+  Atom<Promise<number>>
+>((coreName) =>
+  atom<Promise<number>>(async (get) => {
+    const mainPlatformId = await get(
+      MainPlatformIdForCoreSelectorFamily(coreName)
+    )
+    const cores = await get(popularCoresAtom)
+    return Object.keys(popularCoresForPlatform(cores, mainPlatformId)).length
+  })
+)
+
 export const RankForCoreInPlatformSelectorFamily = atomFamily<
   string,
   Atom<Promise<number | null>>
@@ -37,11 +60,7 @@ export const RankForCoreInPlatformSelectorFamily = atomFamily<
       MainPlatformIdForCoreSelectorFamily(coreName)
     )
     const cores = await get(popularCoresAtom)
-    const filteredCores = Object.fromEntries(
-      Object.entries(cores).filter(
-        ([_, { platform_id }]) => platform_id === mainPlatformId
-      )
-    )
+    const filteredCores = popularCoresForPlatform(cores, mainPlatformId)
     const rankedCores = rankCores(filteredCores)
     return rankedCores[coreName]?.rank || null
   })
